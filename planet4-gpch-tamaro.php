@@ -166,7 +166,7 @@ function planet4_gpch_tamaro_render_callback( $block_attributes, $content ) {
 	$tamaroAttributes['preselectCoverTransactionFees'] = $block_attributes['preselectCoverTransactionFees'] ?? $defaultAttributes['preselectCoverTransactionFees'];
 
 	// Amount descriptions
-	if($block_attributes['useAmountDescriptions']) {
+	if ( ! empty( $block_attributes['useAmountDescriptions'] ) ) {
 		$tamaroAttributes['amountDescriptionsOnetime'] = is_array( $block_attributes['amountDescriptionsOnetime'] ?? null )
 			? $block_attributes['amountDescriptionsOnetime']
 			: array();
