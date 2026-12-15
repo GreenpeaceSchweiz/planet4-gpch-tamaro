@@ -234,6 +234,23 @@ function planet4_gpch_tamaro_render_callback( $block_attributes, $content ) {
 	// prepare parameters for template
 	$params = array( 'tamaroAttributes' => $tamaroAttributes );
 
+	// Set up number format for locale in Twig, causes errors if not properly defined
+	global $wp_locale;
+	if ( isset( $wp_locale ) && is_object( $wp_locale ) ) {
+		if ( ! isset( $wp_locale->number_format ) || ! is_array( $wp_locale->number_format ) ) {
+			$wp_locale->number_format = array();
+		}
+		if ( ! array_key_exists( 'decimal_point', $wp_locale->number_format ) ) {
+			$decimal_point = __( 'number_format_decimal_point' );
+			$wp_locale->number_format['decimal_point'] = 'number_format_decimal_point' === $decimal_point ? '.' : $decimal_point;
+		}
+		if ( ! array_key_exists( 'thousands_sep', $wp_locale->number_format ) ) {
+			$thousands_sep = __( 'number_format_thousands_sep' );
+			$thousands_sep = str_replace( ' ', '&nbsp;', $thousands_sep );
+			$wp_locale->number_format['thousands_sep'] = 'number_format_thousands_sep' === $thousands_sep ? ',' : $thousands_sep;
+		}
+	}
+
 	// output template
 	return Timber::compile( __DIR__ . '/templates/tamaro.twig', $params );
 }
