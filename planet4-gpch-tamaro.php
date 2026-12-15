@@ -173,7 +173,7 @@ function planet4_gpch_tamaro_render_callback( $block_attributes, $content ) {
 
 		$tamaroAttributes['amountDescriptionCustomOnetime'] = is_string( $block_attributes['amountDescriptionCustomOnetime'] ?? null )
 			? $block_attributes['amountDescriptionCustomOnetime']
-			: array();
+			: '';
 
 		$tamaroAttributes['amountDescriptionsRecurringMonthly'] = is_array( $block_attributes['amountDescriptionsRecurringMonthly'] ?? null )
 			? $block_attributes['amountDescriptionsRecurringMonthly']
@@ -199,7 +199,7 @@ function planet4_gpch_tamaro_render_callback( $block_attributes, $content ) {
 
 		$tamaroAttributes['amountDescriptionCustomRecurring'] = is_string( $block_attributes['amountDescriptionCustomRecurring'] ?? null )
 			? $block_attributes['amountDescriptionCustomRecurring']
-			: array();
+			: '';
 	}
 
 	// salesforceCampaignID
