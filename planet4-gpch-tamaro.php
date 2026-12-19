@@ -35,6 +35,8 @@ function planet4_gpch_tamaro_render_callback( $block_attributes, $content ) {
 	$defaultAttributes['donationTypes'] = 'both';
 	$defaultAttributes['defaultPaymentType'] = 'onetime';
 	$defaultAttributes['defaultRecurringInterval'] = 'monthly';
+	$defaultAttributes['paymentMethodsOnetime'] = array( 'twint', 'card', 'apple_pay', 'google_pay', 'ch_qr_reference', 'paypal' );
+	$defaultAttributes['paymentMethodsRecurring'] = array( 'twint', 'card', 'apple_pay', 'google_pay', 'direct_debit' );
 	$defaultAttributes['minimumCustomAmountOnetime'] = 1;
 	$defaultAttributes['amountsOnetime'] = '39,84,150,250';
 	$defaultAttributes['minimumCustomAmountRecurringMonthly'] = 2;
@@ -92,6 +94,34 @@ function planet4_gpch_tamaro_render_callback( $block_attributes, $content ) {
 		$tamaroAttributes['defaultRecurringInterval'] = $block_attributes['defaultRecurringInterval'];
 	} else {
 		$tamaroAttributes['defaultRecurringInterval'] = $defaultAttributes['defaultRecurringInterval'];
+	}
+
+	// paymentMethodsOnetime and paymentMethodsRecurring
+	foreach ( array( 'paymentMethodsOnetime', 'paymentMethodsRecurring' ) as $key ) {
+		$allowedMethods = $defaultAttributes[ $key ];
+		if ( ! array_key_exists( $key, $block_attributes ) ) {
+			$tamaroAttributes[ $key ] = $allowedMethods;
+			continue;
+		}
+
+		$methods = $block_attributes[ $key ];
+		$valid = is_array( $methods ) && count( $methods ) > 0;
+
+		if ( $valid ) {
+			foreach ( $methods as $method ) {
+				if ( ! is_string( $method ) || ! in_array( $method, $allowedMethods, true ) ) {
+					$valid = false;
+					break;
+				}
+			}
+		}
+
+		if ( $valid ) {
+			$tamaroAttributes[ $key ] = array_values( array_unique( $methods ) );
+		} else {
+			error_log( 'Invalid Tamaro ' . $key . '; using default payment methods.' );
+			$tamaroAttributes[ $key ] = $allowedMethods;
+		}
 	}
 
 	if ( array_key_exists( 'preselectedAmountOnetime', $block_attributes ) && is_integer( $block_attributes['preselectedAmountOnetime'] ) && $block_attributes['preselectedAmountOnetime'] > 0 ) {

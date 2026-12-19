@@ -54,26 +54,20 @@
 				{% endif %}
 			],
 			paymentMethods: [
-				'twint',
-				'card',
-				'apple_pay',
-				'google_pay',
 				{
 					"if": "paymentType() != recurring",
 					"then": [
-						"ch_qr_reference"
+						{% for method in tamaroAttributes.paymentMethodsOnetime %}
+							'{{ method|escape('js') }}',
+						{% endfor %}
 					]
 				},
 				{
 					"if": "paymentType() == recurring",
 					"then": [
-						"direct_debit"
-					]
-				},
-				{
-					"if": "paymentType() != recurring",
-					"then": [
-						"paypal"
+						{% for method in tamaroAttributes.paymentMethodsRecurring %}
+							'{{ method|escape('js') }}',
+						{% endfor %}
 					]
 				},
 			],
@@ -529,4 +523,3 @@
 
 	</script>
 </div>
-

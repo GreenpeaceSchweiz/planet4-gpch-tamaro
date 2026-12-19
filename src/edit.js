@@ -16,6 +16,16 @@ import CustomField from './components/CustomField/CustomField';
 const MIN_FIELDS = 0;
 const MAX_FIELDS = 5;
 
+const PAYMENT_METHODS = [
+	{ value: 'twint', label: 'TWINT' },
+	{ value: 'card', label: 'Card' },
+	{ value: 'apple_pay', label: 'Apple Pay' },
+	{ value: 'google_pay', label: 'Google Pay' },
+	{ value: 'ch_qr_reference', label: 'Swiss QR invoice', type: 'onetime' },
+	{ value: 'direct_debit', label: 'Direct debit', type: 'recurring' },
+	{ value: 'paypal', label: 'PayPal', type: 'onetime' },
+];
+
 export default function Edit( { attributes, setAttributes } ) {
 	const {
 		debug,
@@ -24,6 +34,8 @@ export default function Edit( { attributes, setAttributes } ) {
 		donationTypes,
 		defaultPaymentType,
 		defaultRecurringInterval,
+		paymentMethodsOnetime,
+		paymentMethodsRecurring,
 		minimumCustomAmountOnetime,
 		amountsOnetime,
 		preselectedAmountOnetime,
@@ -75,6 +87,47 @@ export default function Edit( { attributes, setAttributes } ) {
 
 		const nextFields = customFields.filter( ( _, i ) => i !== index );
 		setAttributes( { customFields: nextFields } );
+	};
+
+	const paymentMethodControls = ( type, selectedMethods ) => {
+		const methods = PAYMENT_METHODS.filter(
+			( method ) => ! method.type || method.type === type
+		);
+		const selected =
+			selectedMethods ?? methods.map( ( method ) => method.value );
+		const attribute =
+			type === 'onetime'
+				? 'paymentMethodsOnetime'
+				: 'paymentMethodsRecurring';
+
+		return methods.map( ( method ) => (
+			<PanelRow key={ method.value }>
+				<CheckboxControl
+					label={ method.label }
+					checked={ selected.includes( method.value ) }
+					disabled={
+						selected.length === 1 &&
+						selected.includes( method.value )
+					}
+					onChange={ ( checked ) =>
+						setAttributes( {
+							[ attribute ]: checked
+								? methods
+										.filter(
+											( item ) =>
+												selected.includes(
+													item.value
+												) || item.value === method.value
+										)
+										.map( ( item ) => item.value )
+								: selected.filter(
+										( value ) => value !== method.value
+									),
+						} )
+					}
+				/>
+			</PanelRow>
+		) );
 	};
 
 	return (
@@ -222,6 +275,30 @@ export default function Edit( { attributes, setAttributes } ) {
 							help="Default value: monthly."
 						/>
 					</PanelRow>
+				</PanelBody>
+
+				<PanelBody title="Payment Methods" initialOpen={ false }>
+					<PanelRow>
+						<p>
+							Select at least one payment method for each donation
+							type.
+						</p>
+					</PanelRow>
+					<PanelRow>
+						<strong>One-off donations</strong>
+					</PanelRow>
+					{ paymentMethodControls(
+						'onetime',
+						paymentMethodsOnetime
+					) }
+					<hr />
+					<PanelRow>
+						<strong>Recurring donations</strong>
+					</PanelRow>
+					{ paymentMethodControls(
+						'recurring',
+						paymentMethodsRecurring
+					) }
 				</PanelBody>
 
 				<PanelBody title="Amounts" initialOpen={ false }>
