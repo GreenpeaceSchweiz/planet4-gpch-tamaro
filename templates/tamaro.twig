@@ -412,28 +412,18 @@
 			}
 		});
 
-		// The currently selected payment method
-		let tamaroPaymentMethod = null;
-
 		// True if showing the whole form, false if only the first block
 		let tamaroFullForm = false;
 
+		function tamaroHasCoverFee(paymentMethod) {
+			return paymentMethod !== 'ch_qr_reference' && paymentMethod !== 'direct_debit';
+		}
+
 		window.rnw.tamaro.events.paymentMethodChanged.subscribe(function (event) {
-			tamaroPaymentMethod = event.data.api.paymentForm.data.payment_method;
-
 			if (tamaroFullForm) {
-				// Hide the cover fees block for payment methods that have 0% fees
-				if (tamaroPaymentMethod === 'ch_qr_reference' || tamaroPaymentMethod === 'direct_debit') {
-					rnw.tamaro.instance.config.forceShowBlocks = {
-						payment_cover_fee: false
-					};
-				}
-				else {
-					rnw.tamaro.instance.config.forceShowBlocks = {
-						payment_cover_fee: true
-					};
-				}
-
+				rnw.tamaro.instance.config.forceShowBlocks = {
+					payment_cover_fee: tamaroHasCoverFee(event.data.api.paymentForm.data.payment_method)
+				};
 			}
 		});
 
@@ -481,7 +471,7 @@
 				payment_payment_methods: true,
 				payment_profile: true,
 				payment_address: true,
-				payment_cover_fee: true,
+				payment_cover_fee: tamaroHasCoverFee(rnw.tamaro.instance.paymentForm.data.payment_method),
 			};
 
 			rnw.tamaro.instance.config.showSubmitButton = true;
