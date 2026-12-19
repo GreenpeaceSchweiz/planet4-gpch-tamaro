@@ -27,6 +27,12 @@
     "defaultRecurringInterval": {
       "type": "string"
     },
+    "paymentMethodsOnetime": {
+      "type": "array"
+    },
+    "paymentMethodsRecurring": {
+      "type": "array"
+    },
     "minimumCustomAmountOnetime": {
       "type": "integer"
     },
